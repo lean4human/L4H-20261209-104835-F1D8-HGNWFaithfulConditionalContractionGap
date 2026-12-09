@@ -9,5 +9,36 @@
   "harness_revision": "3c7feca4c5b3db77c2eb837228d8c3240ce17095",
   "repository": "lean4human/L4H-20261209-104835-F1D8-HGNWFaithfulConditionalContractionGap",
   "schema": "mathesis.paper-targets.v1",
-  "targets": {}
+  "targets": {
+    "proposition": {
+      "kind": "open-question",
+      "reading": {
+        "en": {
+          "statement": "Does there exist a faithful quantum divergence $D$ and a finite-dimensional quantum channel $\\mathcal N:A\\to B$ such that $\\eta_D^c(\\mathcal N)<\\eta_D^\\Delta(\\mathcal N)$?\n\nFor each finite-dimensional quantum reference system $R$ and each pair of density operators $\\rho_{RA},\\sigma_{RA}$, set $\\rho'=(\\operatorname{id}_R\\otimes\\mathcal N)(\\rho_{RA})$, $\\sigma'=(\\operatorname{id}_R\\otimes\\mathcal N)(\\sigma_{RA})$, and $m=D(\\rho_R\\Vert\\sigma_R)$, with $\\rho_R,\\sigma_R$ the reference marginals. The complete and conditional coefficients are\n$$\n\\eta_D^c(\\mathcal N)=\n\\sup_{\\substack{R,\\rho_{RA},\\sigma_{RA}\\\\\\rho_R=\\sigma_R}}\n\\frac{D(\\rho'\\Vert\\sigma')}{D(\\rho_{RA}\\Vert\\sigma_{RA})},\n\\qquad\n\\eta_D^\\Delta(\\mathcal N)=\n\\sup_{R,\\rho_{RA},\\sigma_{RA}}\n\\frac{D(\\rho'\\Vert\\sigma')-m}{D(\\rho_{RA}\\Vert\\sigma_{RA})-m}.\n$$",
+          "title": "Hirche–George–Nuradha–Wilde’s question on separating complete and conditional contraction by a faithful divergence",
+          "value": "This asks whether subtracting distinguishability already present in the reference system can yield strictly greater contraction ratios at the supremum than requiring the reference marginals to coincide."
+        },
+        "zh": {
+          "statement": "是否存在忠实量子散度 $D$ 和有限维量子信道 $\\mathcal N:A\\to B$，使得 $\\eta_D^c(\\mathcal N)<\\eta_D^\\Delta(\\mathcal N)$？\n\n对每个有限维量子参照系统 $R$ 和每对密度算符 $\\rho_{RA},\\sigma_{RA}$，令 $\\rho'=(\\operatorname{id}_R\\otimes\\mathcal N)(\\rho_{RA})$，$\\sigma'=(\\operatorname{id}_R\\otimes\\mathcal N)(\\sigma_{RA})$，并令 $m=D(\\rho_R\\Vert\\sigma_R)$，其中 $\\rho_R,\\sigma_R$ 是参照系统上的边缘态。完全收缩系数与条件收缩系数分别为\n$$\n\\eta_D^c(\\mathcal N)=\n\\sup_{\\substack{R,\\rho_{RA},\\sigma_{RA}\\\\\\rho_R=\\sigma_R}}\n\\frac{D(\\rho'\\Vert\\sigma')}{D(\\rho_{RA}\\Vert\\sigma_{RA})},\n\\qquad\n\\eta_D^\\Delta(\\mathcal N)=\n\\sup_{R,\\rho_{RA},\\sigma_{RA}}\n\\frac{D(\\rho'\\Vert\\sigma')-m}{D(\\rho_{RA}\\Vert\\sigma_{RA})-m}.\n$$",
+          "title": "Hirche–George–Nuradha–Wilde 的忠实散度下完全与条件收缩系数分离问题",
+          "value": "本题检验扣除参照系统中原有的可区分性后所得的比值上确界，是否可以严格大于要求参照边缘态相等时所得的上确界。"
+        }
+      },
+      "source": {
+        "authors": [
+          "Christoph Hirche",
+          "Ian George",
+          "Theshani Nuradha",
+          "Mark M. Wilde"
+        ],
+        "locator": "§9, second bullet, p. 72, beginning “Can we find a concrete example”; restated at the end of §5.1, p. 42.",
+        "path": "README.md",
+        "prior_credit": "Hirche, George, Nuradha, and Wilde prove a separation for the hockey-stick divergence in Proposition 10 and ask about faithful divergences. TrureTuring gives a complete formal construction using squared trace distance and a binary measure-and-prepare channel, with bounds uniform over all finite quantum references for the complete coefficient.",
+        "revision": "da67402bc588bd391eda7480c811841031331563",
+        "sha256": "ae56b345af6d5b736a1eaf7be96b181eddca4612fa59ef3a89cca351293b8d42"
+      },
+      "state": "preparing",
+      "target_digest": "cd3d38ea7bfee8a71a64690c40053909befde4927d8fb90b59b0b2ca7dad1e64"
+    }
+  }
 }
