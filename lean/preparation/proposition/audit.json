@@ -1,0 +1,97 @@
+{
+  "clauses": [
+    {
+      "boundary_cases": "Zero eigenvalues are allowed, so pure states and singular mixed states occur. A zero-dimensional carrier cannot have a trace-one state.",
+      "clause": "density-states",
+      "conclusion": "The subtype ranges over the finite-dimensional density operators used in the two paper optimizations after choosing a basis.",
+      "definitions": "A state is a complex matrix with nonnegative matrix order and trace one. That order is positive semidefiniteness in the finite complex matrix algebra.",
+      "dependencies": "The paper's Definition 2 uses joint quantum states. Mathlib matrix order provides their positivity and Matrix.trace provides normalization.",
+      "hypotheses": "Fintype gives a finite basis index and DecidableEq supplies its matrix operations. Trace normalization and positive semidefiniteness are both explicit.",
+      "nonvacuity": "Every nonempty finite carrier has a rank-one coordinate projector with trace one, including the carriers used by the binary channel.",
+      "quantifiers": "The state constructor applies to each finite index type, including the joint types R × A and R × B of the two optimized state spaces.",
+      "scope_and_credit": "This is the finite matrix representation of the density operators in Hirche, George, Nuradha, and Wilde's formulation.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Identical states have divergence zero. Singular states are evaluated by the same real-valued family, and source and target dimensions can differ.",
+      "clause": "faithful-divergence",
+      "conclusion": "A witness D assigns one compatible family of finite real values across all finite dimensions and satisfies the paper's faithful divergence requirements.",
+      "definitions": "Divergence returns a real number and FaithfulDPI requires nonnegativity, vanishing exactly on equal states, and monotonicity under the density-state channel output.",
+      "dependencies": "Section 2.1 p. 7 gives the three laws. The CPTP output uses positivity and the equality of the input and output traces to construct a density state.",
+      "hypotheses": "TracePreserving tests every complex matrix and CompletelyPositiveMap supplies complete positivity. The three divergence laws impose the properties in Eqs. (2.1)–(2.3).",
+      "nonvacuity": "Trace distance contracts under finite CPTP maps and vanishes only on equal states. Squaring its nonnegative values preserves both facts.",
+      "quantifiers": "The family gives a value for every pair in each finite state space. Its data-processing law quantifies independently over finite input and output types, every CPTP map and every input pair.",
+      "scope_and_credit": "The authors specify faithfulness and DPI for the question. The squared trace-distance choice belongs to the TrureTuring construction.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The trivial reference recovers the ordinary channel action. Off-diagonal reference blocks and singular joint states are included in the formulas.",
+      "clause": "amplification-and-marginal",
+      "conclusion": "The computed joint output represents id_R tensor N and has the same reference marginal as its input because each marginal entry is the trace of its corresponding block.",
+      "definitions": "The product matrix is reshaped into reference-indexed blocks, and Φ acts on every block. The partial trace retains the reference by summing the diagonal input index.",
+      "dependencies": "Definition 2 on p. 8 uses amplified outputs and reference marginals. Mathlib complete positivity applies to reference blocks, and matrix trace supplies the partial trace entry sums.",
+      "hypotheses": "Complete positivity preserves positivity of the full block matrix. Trace preservation holds on all blocks, including those at off-diagonal reference indices.",
+      "nonvacuity": "The identity channel gives the input itself under blockwise action. On a product state τ ⊗ ω the partial trace yields τ because ω has trace one.",
+      "quantifiers": "The amplification acts on each joint density state for every finite reference, using the same chosen finite channel on both members of a pair.",
+      "scope_and_credit": "The reference is quantum as in the paper's Definition 2. The block and partial-trace code gives basis representations of its two operations.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Equal joint states have denominator zero and contribute no quotient. Output states may coincide, in which case a feasible input pair yields quotient zero.",
+      "clause": "complete-ratio",
+      "conclusion": "The set contains exactly the feasible complete ratios of (2.13). For faithful D, the positivity requirement is equivalent to inequality of the two joint input states.",
+      "definitions": "The quotient has the divergence of the two amplified outputs in the numerator and the divergence of the joint inputs in the denominator.",
+      "dependencies": "Equation (2.13) fixes the equal-reference constraint and quotient. Faithfulness in (2.3) and the positive finite denominator rule in Remark 2 give the eligibility test.",
+      "hypotheses": "The two reference marginals must coincide and the input divergence must be positive. Real-valuedness makes that positive denominator finite.",
+      "nonvacuity": "With a one-dimensional reference and a two-dimensional input, distinct rank-one basis states have the same marginal and positive input divergence.",
+      "quantifiers": "Each ratio is witnessed by a finite quantum reference and two joint states. The supremum ranges over all such witnesses for the same D and channel.",
+      "scope_and_credit": "This is the optimized complete contraction coefficient of Hirche, George, Nuradha, and Wilde, where both joint input states vary.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Distinct joint states can have zero conditional denominator, as when they differ only on the reference and share an input tensor factor. The positive test excludes these cases.",
+      "clause": "conditional-ratio",
+      "conclusion": "The quotient agrees with Eq. (2.14) and its conditional divergence interpretation in Remark 1. Strict positivity implements the refinement in Remark 2.",
+      "definitions": "The local m is the divergence of the two reference marginals. This same real number is subtracted from both joint divergences before taking their ratio.",
+      "dependencies": "Equations (2.14)–(2.16) identify the marginal subtraction. Remark 2 requires a positive finite denominator and the CPTP output preserves the original marginal.",
+      "hypotheses": "The input joint divergence minus m must be strictly positive. Trace preservation assures that the reference divergence is the same before and after the channel.",
+      "nonvacuity": "The upstream example uses reference dimension three with squared input and reference distances 1 and 1/4, giving the admissible denominator 3/4.",
+      "quantifiers": "Every finite reference and joint state pair is eligible for testing the positive conditional denominator, including pairs with different reference marginals.",
+      "scope_and_credit": "The conditional coefficient is the paper's optimized coefficient for general quantum joint states. The three-dimensional witness supplies one feasible ratio.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Equal-reference pairs have m = 0 by faithfulness. A one-dimensional input can leave either optimization empty, and the convention yields zero in that case.",
+      "clause": "ratio-admissibility-and-supremum",
+      "conclusion": "Each admissible ratio is between zero and one. Adding zero leaves each nonempty supremum unchanged, and an empty feasible set becomes the singleton {0} with supremum zero.",
+      "definitions": "The ratio denominators are real and explicitly positive. Each coefficient takes the real supremum of its ratio set with zero inserted.",
+      "dependencies": "Remark 2 on p. 9 prescribes both the positive finite filter and the empty-set value. The coefficient bounds follow from the two CPTP data-processing applications, as in §2.3.",
+      "hypotheses": "Data processing under id_R tensor N bounds the output divergence by the input divergence. Data processing under partial trace bounds the reference divergence by the output divergence.",
+      "nonvacuity": "The binary input has distinct states giving a complete ratio for a trivial reference. The three-dimensional conditional witness gives an element of the conditional set with positive denominator.",
+      "quantifiers": "The two eligibility tests and the supremum convention apply separately to each coefficient, over every finite reference for the same divergence and channel.",
+      "scope_and_credit": "Remark 2 supplies the convention for the paper's ratio optimizations. The insertion into each Lean real supremum implements that convention.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Equal coefficient values fail the strict comparison. The inequality imposes no lower bound on the difference beyond its strict positivity.",
+      "clause": "strict-existence",
+      "conclusion": "The complete coefficient is strictly smaller than the conditional coefficient. This is the affirmative direction of the existence question in the §9 second bullet.",
+      "definitions": "The compared quantities are exactly the real suprema of the two admissible ratio sets defined for that shared divergence and channel.",
+      "dependencies": "The strict inequality is posed in §9 p. 72 and repeated at the end of §5.1 p. 42, with coefficients fixed by Definition 2 and Remark 2.",
+      "hypotheses": "The divergence has the full finite-dimensional DPI and faithfulness laws. The channel may have distinct input and output dimensions, and arbitrary finite references enter both suprema.",
+      "nonvacuity": "The squared trace-distance divergence and a binary CPTP measure-and-prepare channel are witnesses with complete bound 1/4 and conditional bound 5/12.",
+      "quantifiers": "The target existentially chooses one faithful divergence family and finite types A and B with a completely positive trace-preserving channel between them.",
+      "scope_and_credit": "The paper authors pose the faithful-divergence existential after their hockey-stick result. TrureTuring supplies the squared trace-distance separation, and the Umegaki specialization has its own coordinates.",
+      "verdict": "matches"
+    }
+  ],
+  "disposition": "supported",
+  "omitted_source_clauses": [],
+  "proposal_digest": "746a9c765f3311ba6c4d3064a5c73c464361def40fa82fc19c2c45cb8a9fdb02",
+  "repository": "lean4human/L4H-20261209-104835-F1D8-HGNWFaithfulConditionalContractionGap",
+  "reviewer_operation": "site-review-VnllTWWflUjtGzQKgWfYPmEanrpH5eC809pnv6X4EQE",
+  "schema": "mathesis.paper-target-audit.v1",
+  "source_completeness_argument": "The archived v1 paper gives the main existential in §9 and restates it after Proposition 10 in §5.1. The frozen README encodes the density states and CPTP assumptions, the three divergence laws, channel amplification and the reference marginals, both formulas of Definition 2 and the admissibility and empty-set convention of Remark 2. The seven anchored clauses account for those components and the strict direction. Umegaki relative entropy is proposed as a special choice in the next sentence and has its own question coordinates.",
+  "source_digest": "ae56b345af6d5b736a1eaf7be96b181eddca4612fa59ef3a89cca351293b8d42",
+  "target_id": "proposition"
+}

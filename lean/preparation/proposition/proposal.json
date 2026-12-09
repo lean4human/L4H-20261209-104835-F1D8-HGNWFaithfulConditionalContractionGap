@@ -1,0 +1,114 @@
+{
+  "clauses": [
+    {
+      "excerpt": "Density operators are positive semidefinite with trace one.",
+      "id": "density-states",
+      "lean_fragment": "def HGNWGap.State (A : Type) [Fintype A] [DecidableEq A] :=\n  {ρ : CStarMatrix A A ℂ // 0 ≤ ρ ∧ Matrix.trace ρ = 1}",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "The divergence is a real-valued family on pairs of states of every finite-dimensional quantum system.",
+      "id": "faithful-divergence",
+      "lean_fragment": "def HGNWGap.Divergence :=\n  ∀ {A : Type} [Fintype A] [DecidableEq A], HGNWGap.State A → HGNWGap.State A → ℝ\n\ndef HGNWGap.TracePreserving {A B : Type}\n    [Fintype A] [DecidableEq A] [Fintype B] [DecidableEq B]\n    (Φ : CompletelyPositiveMap (CStarMatrix A A ℂ) (CStarMatrix B B ℂ)) : Prop :=\n  ∀ X : CStarMatrix A A ℂ, Matrix.trace (Φ X) = Matrix.trace X\n\nopen HGNWGap\n\nnoncomputable def HGNWGap.output {A B : Type}\n    [Fintype A] [DecidableEq A] [Fintype B] [DecidableEq B]\n    (Φ : CompletelyPositiveMap (CStarMatrix A A ℂ) (CStarMatrix B B ℂ))\n    (hΦ : TracePreserving Φ) (ρ : State A) : State B :=\n  ⟨Φ ρ.val, map_nonneg Φ ρ.property.1, (hΦ ρ.val).trans ρ.property.2⟩\n\ndef HGNWGap.FaithfulDPI (D : Divergence) : Prop :=\n  (∀ (A : Type) [Fintype A] [DecidableEq A] (ρ σ : State A),\n    0 ≤ D ρ σ ∧ (D ρ σ = 0 ↔ ρ = σ)) ∧\n  (∀ (A B : Type) [Fintype A] [DecidableEq A] [Fintype B] [DecidableEq B]\n    (Φ : CompletelyPositiveMap (CStarMatrix A A ℂ) (CStarMatrix B B ℂ))\n    (hΦ : TracePreserving Φ) (ρ σ : State A),\n    D (output Φ hΦ ρ) (output Φ hΦ σ) ≤ D ρ σ)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "For each finite-dimensional quantum reference system $R$ and each pair of density operators $\\rho_{RA},\\sigma_{RA}$, set $\\rho'=(\\operatorname{id}_R\\otimes\\mathcal N)(\\rho_{RA})$, $\\sigma'=(\\operatorname{id}_R\\otimes\\mathcal N)(\\sigma_{RA})$, and $m=D(\\rho_R\\Vert\\sigma_R)$, with $\\rho_R,\\sigma_R$ the reference marginals.",
+      "id": "amplification-and-marginal",
+      "lean_fragment": "noncomputable def HGNWGap.blocks (R A : Type)\n    [Fintype R] [DecidableEq R] [Fintype A] [DecidableEq A] :\n    CStarMatrix R R (CStarMatrix A A ℂ) ≃⋆ₐ[ℂ] CStarMatrix (R × A) (R × A) ℂ :=\n  StarAlgEquiv.ofAlgEquiv\n    ((CStarMatrix.ofMatrixStarAlgEquiv (n := R)).symm.toAlgEquiv.trans\n      ((Matrix.compAlgEquiv R A ℂ ℂ).trans\n        (CStarMatrix.ofMatrixStarAlgEquiv (n := R × A)).toAlgEquiv))\n    (by\n      intro X\n      ext ⟨i, a⟩ ⟨j, b⟩\n      change (star X) i j a b = star (X j i b a)\n      rw [CStarMatrix.star_apply, CStarMatrix.star_apply])\n\n/-- Apply the channel entrywise to the reference-indexed blocks. -/\nnoncomputable def HGNWGap.jointOutput {R A B : Type}\n    [Fintype R] [DecidableEq R]\n    [Fintype A] [DecidableEq A] [Fintype B] [DecidableEq B]\n    (Φ : CompletelyPositiveMap (CStarMatrix A A ℂ) (CStarMatrix B B ℂ))\n    (hΦ : TracePreserving Φ) (ρ : State (R × A)) : State (R × B) := by\n  let X := (blocks R A).symm ρ.val\n  have hX : 0 ≤ X := map_nonneg (blocks R A).symm ρ.property.1\n  refine ⟨blocks R B (X.map Φ), ?_, ?_⟩\n  · exact map_nonneg (blocks R B) (CompletelyPositiveMap.map_cstarMatrix_nonneg Φ X hX)\n  · calc\n      Matrix.trace (blocks R B (X.map Φ)) = ∑ i : R, Matrix.trace (Φ (X i i)) := by\n        change (∑ p : R × B, (blocks R B (X.map Φ)) p p) =\n          ∑ i : R, ∑ b : B, Φ (X i i) b b\n        rw [Fintype.sum_prod_type] <;> rfl\n      _ = ∑ i : R, Matrix.trace (X i i) := by simp only [hΦ]\n      _ = Matrix.trace ρ.val := by\n        change (∑ i : R, ∑ a : A, ρ.val (i, a) (i, a)) =\n          ∑ p : R × A, ρ.val p p\n        rw [Fintype.sum_prod_type]\n      _ = 1 := ρ.property.2\n\n/-- Trace out the channel input, retaining the reference state. -/\nnoncomputable def HGNWGap.marginal {R A : Type}\n    [Fintype R] [DecidableEq R] [Fintype A] [DecidableEq A]\n    (ρ : State (R × A)) : State R := by\n  let X := CStarMatrix.ofMatrix.symm ρ.val\n  let M : Matrix R R ℂ := fun i j => ∑ a : A, X (i, a) (j, a)\n  refine ⟨CStarMatrix.ofMatrix M, ?_, ?_⟩\n  · have hX : X.PosSemidef := Matrix.nonneg_iff_posSemidef.mp\n        (map_nonneg CStarMatrix.ofMatrixStarAlgEquiv.symm ρ.property.1)\n    have hM : M = ∑ a : A, X.submatrix (fun i => (i, a)) (fun j => (j, a)) := by\n      ext i j\n      simp [M, Matrix.sum_apply, Matrix.submatrix_apply]\n    apply map_nonneg CStarMatrix.ofMatrixStarAlgEquiv\n    apply Matrix.PosSemidef.nonneg\n    rw [hM]\n    exact Matrix.posSemidef_sum _ (fun a _ => hX.submatrix (fun i => (i, a)))\n  · change (∑ i : R, ∑ a : A, ρ.val (i, a) (i, a)) = 1\n    rw [← Fintype.sum_prod_type]\n    exact ρ.property.2",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "\\eta_D^c(\\mathcal N)=\n\\sup_{\\substack{R,\\rho_{RA},\\sigma_{RA}\\\\\\rho_R=\\sigma_R}}\n\\frac{D(\\rho'\\Vert\\sigma')}{D(\\rho_{RA}\\Vert\\sigma_{RA})}",
+      "id": "complete-ratio",
+      "lean_fragment": "def HGNWGap.completeRatios {A B : Type}\n    [Fintype A] [DecidableEq A] [Fintype B] [DecidableEq B]\n    (D : Divergence)\n    (Φ : CompletelyPositiveMap (CStarMatrix A A ℂ) (CStarMatrix B B ℂ))\n    (hΦ : TracePreserving Φ) : Set ℝ :=\n  {x | ∃ (R : Type) (fR : Fintype R) (dR : DecidableEq R),\n    letI := fR\n    letI := dR\n    ∃ ρ σ : State (R × A),\n      marginal ρ = marginal σ ∧ 0 < D ρ σ ∧\n      x = D (jointOutput Φ hΦ ρ) (jointOutput Φ hΦ σ) / D ρ σ}",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "\\eta_D^\\Delta(\\mathcal N)=\n\\sup_{R,\\rho_{RA},\\sigma_{RA}}\n\\frac{D(\\rho'\\Vert\\sigma')-m}{D(\\rho_{RA}\\Vert\\sigma_{RA})-m}.",
+      "id": "conditional-ratio",
+      "lean_fragment": "def HGNWGap.conditionalRatios {A B : Type}\n    [Fintype A] [DecidableEq A] [Fintype B] [DecidableEq B]\n    (D : Divergence)\n    (Φ : CompletelyPositiveMap (CStarMatrix A A ℂ) (CStarMatrix B B ℂ))\n    (hΦ : TracePreserving Φ) : Set ℝ :=\n  {x | ∃ (R : Type) (fR : Fintype R) (dR : DecidableEq R),\n    letI := fR\n    letI := dR\n    ∃ ρ σ : State (R × A),\n      let m := D (marginal ρ) (marginal σ)\n      0 < D ρ σ - m ∧\n      x = (D (jointOutput Φ hΦ ρ) (jointOutput Φ hΦ σ) - m) / (D ρ σ - m)}",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Each supremum uses only ratios with strictly positive finite denominators, and its value is zero when there are no such ratios.",
+      "id": "ratio-admissibility-and-supremum",
+      "lean_fragment": "def HGNWGap.completeRatios {A B : Type}\n    [Fintype A] [DecidableEq A] [Fintype B] [DecidableEq B]\n    (D : Divergence)\n    (Φ : CompletelyPositiveMap (CStarMatrix A A ℂ) (CStarMatrix B B ℂ))\n    (hΦ : TracePreserving Φ) : Set ℝ :=\n  {x | ∃ (R : Type) (fR : Fintype R) (dR : DecidableEq R),\n    letI := fR\n    letI := dR\n    ∃ ρ σ : State (R × A),\n      marginal ρ = marginal σ ∧ 0 < D ρ σ ∧\n      x = D (jointOutput Φ hΦ ρ) (jointOutput Φ hΦ σ) / D ρ σ}\n\ndef HGNWGap.conditionalRatios {A B : Type}\n    [Fintype A] [DecidableEq A] [Fintype B] [DecidableEq B]\n    (D : Divergence)\n    (Φ : CompletelyPositiveMap (CStarMatrix A A ℂ) (CStarMatrix B B ℂ))\n    (hΦ : TracePreserving Φ) : Set ℝ :=\n  {x | ∃ (R : Type) (fR : Fintype R) (dR : DecidableEq R),\n    letI := fR\n    letI := dR\n    ∃ ρ σ : State (R × A),\n      let m := D (marginal ρ) (marginal σ)\n      0 < D ρ σ - m ∧\n      x = (D (jointOutput Φ hΦ ρ) (jointOutput Φ hΦ σ) - m) / (D ρ σ - m)}\n\n/-- The inserted zero gives the value prescribed for an empty feasible set. -/\ndef wishpool_target_prop : Prop :=\n  ∃ D : Divergence, FaithfulDPI D ∧\n    ∃ (A B : Type) (fA : Fintype A) (dA : DecidableEq A)\n      (fB : Fintype B) (dB : DecidableEq B),\n      letI := fA\n      letI := dA\n      letI := fB\n      letI := dB\n      ∃ (Φ : CompletelyPositiveMap (CStarMatrix A A ℂ) (CStarMatrix B B ℂ))\n        (hΦ : TracePreserving Φ),\n        sSup (insert 0 (HGNWGap.completeRatios D Φ hΦ)) <\n          sSup (insert 0 (HGNWGap.conditionalRatios D Φ hΦ))",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Does there exist a faithful quantum divergence $D$ and a finite-dimensional quantum channel $\\mathcal N:A\\to B$ such that $\\eta_D^c(\\mathcal N)<\\eta_D^\\Delta(\\mathcal N)$?",
+      "id": "strict-existence",
+      "lean_fragment": "def wishpool_target_prop : Prop :=\n  ∃ D : Divergence, FaithfulDPI D ∧\n    ∃ (A B : Type) (fA : Fintype A) (dA : DecidableEq A)\n      (fB : Fintype B) (dB : DecidableEq B),\n      letI := fA\n      letI := dA\n      letI := fB\n      letI := dB\n      ∃ (Φ : CompletelyPositiveMap (CStarMatrix A A ℂ) (CStarMatrix B B ℂ))\n        (hΦ : TracePreserving Φ),\n        sSup (insert 0 (HGNWGap.completeRatios D Φ hΦ)) <\n          sSup (insert 0 (HGNWGap.conditionalRatios D Φ hΦ))",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "open-question",
+  "producer_operation": "site-publication-da67402bc588bd391eda7480c811841031331563",
+  "reading": {
+    "en": {
+      "contribution": "The proposition expresses the positive existence claim for a faithful real-valued divergence family and a finite CPTP channel. It retains both unrestricted finite quantum reference optimizations and the strictly positive finite denominator convention.",
+      "credit": "Hirche, George, Nuradha, and Wilde ask the faithful-divergence question in arXiv:2608.27171v1, §9, second bullet, and at the end of §5.1. Proposition 10 supplies their hockey-stick separation at γ > 1, for which faithfulness fails. TrureTuring supplies the squared trace-distance construction.",
+      "motivation": "Subtracting the divergence already carried by the reference changes the contraction ratio. The question asks whether it can raise the supremum above the one obtained from pairs with equal reference marginals.",
+      "statement": "Does there exist a faithful quantum divergence $D$ and a finite-dimensional quantum channel $\\mathcal N:A\\to B$ such that $\\eta_D^c(\\mathcal N)<\\eta_D^\\Delta(\\mathcal N)$?\n\nFor each finite-dimensional quantum reference system $R$ and each pair of density operators $\\rho_{RA},\\sigma_{RA}$, set $\\rho'=(\\operatorname{id}_R\\otimes\\mathcal N)(\\rho_{RA})$, $\\sigma'=(\\operatorname{id}_R\\otimes\\mathcal N)(\\sigma_{RA})$, and $m=D(\\rho_R\\Vert\\sigma_R)$, with $\\rho_R,\\sigma_R$ the reference marginals. The complete and conditional coefficients are\n$$\n\\eta_D^c(\\mathcal N)=\n\\sup_{\\substack{R,\\rho_{RA},\\sigma_{RA}\\\\\\rho_R=\\sigma_R}}\n\\frac{D(\\rho'\\Vert\\sigma')}{D(\\rho_{RA}\\Vert\\sigma_{RA})},\n\\qquad\n\\eta_D^\\Delta(\\mathcal N)=\n\\sup_{R,\\rho_{RA},\\sigma_{RA}}\n\\frac{D(\\rho'\\Vert\\sigma')-m}{D(\\rho_{RA}\\Vert\\sigma_{RA})-m}.\n$$",
+      "title": "Hirche–George–Nuradha–Wilde’s question on separating complete and conditional contraction by a faithful divergence"
+    },
+    "zh": {
+      "contribution": "冻结命题对实值忠实散度族及有限维完全正保迹信道取存在量词。两种比值均覆盖任意有限量子参照，按正有限分母取上确界，并采用空优化取零的约定。",
+      "credit": "Hirche、George、Nuradha 与 Wilde 在 arXiv:2608.27171v1 第 9 节第二条及第 5.1 节末段提出忠实散度的存在性问题。命题 10 给出 γ 大于一的曲棍球杆散度分离。TrureTuring 给出平方迹距离的忠实散度见证。",
+      "motivation": "条件系数从输入和输出散度各扣除参照边缘散度。本题问这种扣除所得的上确界能否严格超过等参照边缘优化所得的完全系数。",
+      "statement": "是否存在忠实量子散度 $D$ 和有限维量子信道 $\\mathcal N:A\\to B$，使得 $\\eta_D^c(\\mathcal N)<\\eta_D^\\Delta(\\mathcal N)$？\n\n对每个有限维量子参照系统 $R$ 和每对密度算符 $\\rho_{RA},\\sigma_{RA}$，令 $\\rho'=(\\operatorname{id}_R\\otimes\\mathcal N)(\\rho_{RA})$，$\\sigma'=(\\operatorname{id}_R\\otimes\\mathcal N)(\\sigma_{RA})$，并令 $m=D(\\rho_R\\Vert\\sigma_R)$，其中 $\\rho_R,\\sigma_R$ 是参照系统上的边缘态。完全收缩系数与条件收缩系数分别为\n$$\n\\eta_D^c(\\mathcal N)=\n\\sup_{\\substack{R,\\rho_{RA},\\sigma_{RA}\\\\\\rho_R=\\sigma_R}}\n\\frac{D(\\rho'\\Vert\\sigma')}{D(\\rho_{RA}\\Vert\\sigma_{RA})},\n\\qquad\n\\eta_D^\\Delta(\\mathcal N)=\n\\sup_{R,\\rho_{RA},\\sigma_{RA}}\n\\frac{D(\\rho'\\Vert\\sigma')-m}{D(\\rho_{RA}\\Vert\\sigma_{RA})-m}.\n$$",
+      "title": "Hirche–George–Nuradha–Wilde 的忠实散度下完全与条件收缩系数分离问题"
+    }
+  },
+  "repository": "lean4human/L4H-20261209-104835-F1D8-HGNWFaithfulConditionalContractionGap",
+  "review_scope": {
+    "boundary_cases": "Singular states are admissible. The real-valued codomain gives finite denominators, and the strict positivity tests exclude zero denominators. Every admissible ratio lies in [0,1] by data processing and marginal preservation, so adjoining zero realizes the empty-set convention and preserves the nonempty supremum.",
+    "correspondence": {
+      "conclusion": "There exist one divergence family and one finite CPTP channel for which the supremum of the complete ratios is strictly smaller than the supremum of the conditional ratios.",
+      "correspondence": "The frozen English manuscript and the Chinese publication text have the same quantified proposition. The Lean predicate uses finite matrix density states, entrywise amplification and a partial trace, with the same marginal divergence subtracted in both terms of the conditional ratio.",
+      "definitions": "Section 2.1, Eqs. (2.1)–(2.3), give real-valued quantum divergence, nonnegativity and faithfulness. Definition 2, Eqs. (2.13)–(2.14), fixes both optimizations. The channel acts on the input factor, and the reference marginal is its partial trace over the input.",
+      "hypotheses": "The divergence is a family for every finite matrix state space and is nonnegative, faithful and monotone under every finite CPTP map. Each comparison uses a common finite quantum reference. The complete ratio also requires equal reference marginals.",
+      "reviewer": "site-review-VnllTWWflUjtGzQKgWfYPmEanrpH5eC809pnv6X4EQE",
+      "scope": "The second bullet's main existential is the registered proposition. Its Umegaki relative entropy specialization and the hockey-stick optimizations of the first bullet have independent statements. The squared trace-distance result answers the main existential.",
+      "source_statement": "The positive existential is the second bullet of §9 on printed and PDF p. 72 of arXiv:2608.27171v1. The final paragraph of §5.1 on p. 42 poses the same question."
+    },
+    "dependencies": "The correspondence uses arXiv:2608.27171v1 §2.1, Definition 2, Remark 2, §5.1 and §9. The Lean target uses Mathlib complex CStarMatrix order, completely positive linear maps, finite matrix traces and the real supremum.",
+    "domains": "Finite Hilbert spaces have matrix representatives on finite index types. Input and output types can differ. Every finite reference dimension occurs, and states include all positive semidefinite trace-one matrices on the reference and input product.",
+    "nonvacuity": "Distinct basis states with a one-dimensional reference give strictly positive input divergence for the squared trace-distance family. The TrureTuring binary channel and three-dimensional reference provide a conditional denominator of 3/4 and a valid ratio of 5/12.",
+    "preparer": "site-publication-da67402bc588bd391eda7480c811841031331563",
+    "reviewer": "site-review-VnllTWWflUjtGzQKgWfYPmEanrpH5eC809pnv6X4EQE",
+    "source_sha256": "ae56b345af6d5b736a1eaf7be96b181eddca4612fa59ef3a89cca351293b8d42",
+    "target_digest": "cd3d38ea7bfee8a71a64690c40053909befde4927d8fb90b59b0b2ca7dad1e64"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "Christoph Hirche",
+      "Ian George",
+      "Theshani Nuradha",
+      "Mark M. Wilde"
+    ],
+    "locator": "§9, second bullet, p. 72, beginning “Can we find a concrete example”; restated at the end of §5.1, p. 42.",
+    "path": "README.md",
+    "prior_credit": "Hirche, George, Nuradha, and Wilde prove a separation for the hockey-stick divergence in Proposition 10 and ask about faithful divergences. TrureTuring gives a complete formal construction using squared trace distance and a binary measure-and-prepare channel, with bounds uniform over all finite quantum references for the complete coefficient.",
+    "revision": "da67402bc588bd391eda7480c811841031331563",
+    "sha256": "ae56b345af6d5b736a1eaf7be96b181eddca4612fa59ef3a89cca351293b8d42"
+  },
+  "source_digest": "ae56b345af6d5b736a1eaf7be96b181eddca4612fa59ef3a89cca351293b8d42",
+  "sources": {
+    "README.md": {
+      "sha256": "ae56b345af6d5b736a1eaf7be96b181eddca4612fa59ef3a89cca351293b8d42"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib.Analysis.CStarAlgebra.CompletelyPositiveMap\nimport Mathlib.Analysis.CStarAlgebra.CStarMatrix\nimport Mathlib.Analysis.Matrix.Order\n\nopen scoped BigOperators CStarAlgebra ComplexOrder MatrixOrder\n\n/-- A density matrix may be singular. -/\ndef HGNWGap.State (A : Type) [Fintype A] [DecidableEq A] :=\n  {ρ : CStarMatrix A A ℂ // 0 ≤ ρ ∧ Matrix.trace ρ = 1}\n\ndef HGNWGap.Divergence :=\n  ∀ {A : Type} [Fintype A] [DecidableEq A], HGNWGap.State A → HGNWGap.State A → ℝ\n\ndef HGNWGap.TracePreserving {A B : Type}\n    [Fintype A] [DecidableEq A] [Fintype B] [DecidableEq B]\n    (Φ : CompletelyPositiveMap (CStarMatrix A A ℂ) (CStarMatrix B B ℂ)) : Prop :=\n  ∀ X : CStarMatrix A A ℂ, Matrix.trace (Φ X) = Matrix.trace X\n\nopen HGNWGap\n\nnoncomputable def HGNWGap.output {A B : Type}\n    [Fintype A] [DecidableEq A] [Fintype B] [DecidableEq B]\n    (Φ : CompletelyPositiveMap (CStarMatrix A A ℂ) (CStarMatrix B B ℂ))\n    (hΦ : TracePreserving Φ) (ρ : State A) : State B :=\n  ⟨Φ ρ.val, map_nonneg Φ ρ.property.1, (hΦ ρ.val).trans ρ.property.2⟩\n\ndef HGNWGap.FaithfulDPI (D : Divergence) : Prop :=\n  (∀ (A : Type) [Fintype A] [DecidableEq A] (ρ σ : State A),\n    0 ≤ D ρ σ ∧ (D ρ σ = 0 ↔ ρ = σ)) ∧\n  (∀ (A B : Type) [Fintype A] [DecidableEq A] [Fintype B] [DecidableEq B]\n    (Φ : CompletelyPositiveMap (CStarMatrix A A ℂ) (CStarMatrix B B ℂ))\n    (hΦ : TracePreserving Φ) (ρ σ : State A),\n    D (output Φ hΦ ρ) (output Φ hΦ σ) ≤ D ρ σ)\n\nnoncomputable def HGNWGap.blocks (R A : Type)\n    [Fintype R] [DecidableEq R] [Fintype A] [DecidableEq A] :\n    CStarMatrix R R (CStarMatrix A A ℂ) ≃⋆ₐ[ℂ] CStarMatrix (R × A) (R × A) ℂ :=\n  StarAlgEquiv.ofAlgEquiv\n    ((CStarMatrix.ofMatrixStarAlgEquiv (n := R)).symm.toAlgEquiv.trans\n      ((Matrix.compAlgEquiv R A ℂ ℂ).trans\n        (CStarMatrix.ofMatrixStarAlgEquiv (n := R × A)).toAlgEquiv))\n    (by\n      intro X\n      ext ⟨i, a⟩ ⟨j, b⟩\n      change (star X) i j a b = star (X j i b a)\n      rw [CStarMatrix.star_apply, CStarMatrix.star_apply])\n\n/-- Apply the channel entrywise to the reference-indexed blocks. -/\nnoncomputable def HGNWGap.jointOutput {R A B : Type}\n    [Fintype R] [DecidableEq R]\n    [Fintype A] [DecidableEq A] [Fintype B] [DecidableEq B]\n    (Φ : CompletelyPositiveMap (CStarMatrix A A ℂ) (CStarMatrix B B ℂ))\n    (hΦ : TracePreserving Φ) (ρ : State (R × A)) : State (R × B) := by\n  let X := (blocks R A).symm ρ.val\n  have hX : 0 ≤ X := map_nonneg (blocks R A).symm ρ.property.1\n  refine ⟨blocks R B (X.map Φ), ?_, ?_⟩\n  · exact map_nonneg (blocks R B) (CompletelyPositiveMap.map_cstarMatrix_nonneg Φ X hX)\n  · calc\n      Matrix.trace (blocks R B (X.map Φ)) = ∑ i : R, Matrix.trace (Φ (X i i)) := by\n        change (∑ p : R × B, (blocks R B (X.map Φ)) p p) =\n          ∑ i : R, ∑ b : B, Φ (X i i) b b\n        rw [Fintype.sum_prod_type] <;> rfl\n      _ = ∑ i : R, Matrix.trace (X i i) := by simp only [hΦ]\n      _ = Matrix.trace ρ.val := by\n        change (∑ i : R, ∑ a : A, ρ.val (i, a) (i, a)) =\n          ∑ p : R × A, ρ.val p p\n        rw [Fintype.sum_prod_type]\n      _ = 1 := ρ.property.2\n\n/-- Trace out the channel input, retaining the reference state. -/\nnoncomputable def HGNWGap.marginal {R A : Type}\n    [Fintype R] [DecidableEq R] [Fintype A] [DecidableEq A]\n    (ρ : State (R × A)) : State R := by\n  let X := CStarMatrix.ofMatrix.symm ρ.val\n  let M : Matrix R R ℂ := fun i j => ∑ a : A, X (i, a) (j, a)\n  refine ⟨CStarMatrix.ofMatrix M, ?_, ?_⟩\n  · have hX : X.PosSemidef := Matrix.nonneg_iff_posSemidef.mp\n        (map_nonneg CStarMatrix.ofMatrixStarAlgEquiv.symm ρ.property.1)\n    have hM : M = ∑ a : A, X.submatrix (fun i => (i, a)) (fun j => (j, a)) := by\n      ext i j\n      simp [M, Matrix.sum_apply, Matrix.submatrix_apply]\n    apply map_nonneg CStarMatrix.ofMatrixStarAlgEquiv\n    apply Matrix.PosSemidef.nonneg\n    rw [hM]\n    exact Matrix.posSemidef_sum _ (fun a _ => hX.submatrix (fun i => (i, a)))\n  · change (∑ i : R, ∑ a : A, ρ.val (i, a) (i, a)) = 1\n    rw [← Fintype.sum_prod_type]\n    exact ρ.property.2\n\ndef HGNWGap.completeRatios {A B : Type}\n    [Fintype A] [DecidableEq A] [Fintype B] [DecidableEq B]\n    (D : Divergence)\n    (Φ : CompletelyPositiveMap (CStarMatrix A A ℂ) (CStarMatrix B B ℂ))\n    (hΦ : TracePreserving Φ) : Set ℝ :=\n  {x | ∃ (R : Type) (fR : Fintype R) (dR : DecidableEq R),\n    letI := fR\n    letI := dR\n    ∃ ρ σ : State (R × A),\n      marginal ρ = marginal σ ∧ 0 < D ρ σ ∧\n      x = D (jointOutput Φ hΦ ρ) (jointOutput Φ hΦ σ) / D ρ σ}\n\ndef HGNWGap.conditionalRatios {A B : Type}\n    [Fintype A] [DecidableEq A] [Fintype B] [DecidableEq B]\n    (D : Divergence)\n    (Φ : CompletelyPositiveMap (CStarMatrix A A ℂ) (CStarMatrix B B ℂ))\n    (hΦ : TracePreserving Φ) : Set ℝ :=\n  {x | ∃ (R : Type) (fR : Fintype R) (dR : DecidableEq R),\n    letI := fR\n    letI := dR\n    ∃ ρ σ : State (R × A),\n      let m := D (marginal ρ) (marginal σ)\n      0 < D ρ σ - m ∧\n      x = (D (jointOutput Φ hΦ ρ) (jointOutput Φ hΦ σ) - m) / (D ρ σ - m)}\n\n/-- The inserted zero gives the value prescribed for an empty feasible set. -/\ndef wishpool_target_prop : Prop :=\n  ∃ D : Divergence, FaithfulDPI D ∧\n    ∃ (A B : Type) (fA : Fintype A) (dA : DecidableEq A)\n      (fB : Fintype B) (dB : DecidableEq B),\n      letI := fA\n      letI := dA\n      letI := fB\n      letI := dB\n      ∃ (Φ : CompletelyPositiveMap (CStarMatrix A A ℂ) (CStarMatrix B B ℂ))\n        (hΦ : TracePreserving Φ),\n        sSup (insert 0 (HGNWGap.completeRatios D Φ hΦ)) <\n          sSup (insert 0 (HGNWGap.conditionalRatios D Φ hΦ))\n",
+    "state": "preparing",
+    "target_digest": "cd3d38ea7bfee8a71a64690c40053909befde4927d8fb90b59b0b2ca7dad1e64"
+  },
+  "target_id": "proposition"
+}
