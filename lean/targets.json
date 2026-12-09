@@ -24,6 +24,30 @@
           "value": "本题检验扣除参照系统中原有的可区分性后所得的比值上确界，是否可以严格大于要求参照边缘态相等时所得的上确界。"
         }
       },
+      "review": {
+        "boundary_cases": "Singular states are admissible. The real-valued codomain gives finite denominators, and the strict positivity tests exclude zero denominators. Every admissible ratio lies in [0,1] by data processing and marginal preservation, so adjoining zero realizes the empty-set convention and preserves the nonempty supremum.",
+        "correspondence": {
+          "conclusion": "There exist one divergence family and one finite CPTP channel for which the supremum of the complete ratios is strictly smaller than the supremum of the conditional ratios.",
+          "correspondence": "The frozen English manuscript and the Chinese publication text have the same quantified proposition. The Lean predicate uses finite matrix density states, entrywise amplification and a partial trace, with the same marginal divergence subtracted in both terms of the conditional ratio.",
+          "definitions": "Section 2.1, Eqs. (2.1)–(2.3), give real-valued quantum divergence, nonnegativity and faithfulness. Definition 2, Eqs. (2.13)–(2.14), fixes both optimizations. The channel acts on the input factor, and the reference marginal is its partial trace over the input.",
+          "hypotheses": "The divergence is a family for every finite matrix state space and is nonnegative, faithful and monotone under every finite CPTP map. Each comparison uses a common finite quantum reference. The complete ratio also requires equal reference marginals.",
+          "reviewer": "site-review-VnllTWWflUjtGzQKgWfYPmEanrpH5eC809pnv6X4EQE",
+          "scope": "The second bullet's main existential is the registered proposition. Its Umegaki relative entropy specialization and the hockey-stick optimizations of the first bullet have independent statements. The squared trace-distance result answers the main existential.",
+          "source_statement": "The positive existential is the second bullet of §9 on printed and PDF p. 72 of arXiv:2608.27171v1. The final paragraph of §5.1 on p. 42 poses the same question."
+        },
+        "dependencies": "The correspondence uses arXiv:2608.27171v1 §2.1, Definition 2, Remark 2, §5.1 and §9. The Lean target uses Mathlib complex CStarMatrix order, completely positive linear maps, finite matrix traces and the real supremum.",
+        "domains": "Finite Hilbert spaces have matrix representatives on finite index types. Input and output types can differ. Every finite reference dimension occurs, and states include all positive semidefinite trace-one matrices on the reference and input product.",
+        "evidence": {
+          "audit_sha256": "b6b1e9e4956687631ce531a2db7e0a404a8d13824cd53eec2d00b69f3f438bfb",
+          "owner_pull_request": 1,
+          "proposal_sha256": "746a9c765f3311ba6c4d3064a5c73c464361def40fa82fc19c2c45cb8a9fdb02"
+        },
+        "nonvacuity": "Distinct basis states with a one-dimensional reference give strictly positive input divergence for the squared trace-distance family. The TrureTuring binary channel and three-dimensional reference provide a conditional denominator of 3/4 and a valid ratio of 5/12.",
+        "preparer": "site-publication-da67402bc588bd391eda7480c811841031331563",
+        "reviewer": "site-review-VnllTWWflUjtGzQKgWfYPmEanrpH5eC809pnv6X4EQE",
+        "source_sha256": "ae56b345af6d5b736a1eaf7be96b181eddca4612fa59ef3a89cca351293b8d42",
+        "target_digest": "cd3d38ea7bfee8a71a64690c40053909befde4927d8fb90b59b0b2ca7dad1e64"
+      },
       "source": {
         "authors": [
           "Christoph Hirche",
@@ -37,7 +61,7 @@
         "revision": "da67402bc588bd391eda7480c811841031331563",
         "sha256": "ae56b345af6d5b736a1eaf7be96b181eddca4612fa59ef3a89cca351293b8d42"
       },
-      "state": "preparing",
+      "state": "ready",
       "target_digest": "cd3d38ea7bfee8a71a64690c40053909befde4927d8fb90b59b0b2ca7dad1e64"
     }
   }
