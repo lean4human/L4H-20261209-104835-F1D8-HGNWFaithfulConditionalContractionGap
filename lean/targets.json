@@ -24,6 +24,30 @@
           "value": "本题检验扣除参照系统中原有的可区分性后所得的比值上确界，是否可以严格大于要求参照边缘态相等时所得的上确界。"
         }
       },
+      "review": {
+        "boundary_cases": "Both denominators must be strictly positive and real. The complete coefficient requires equal marginals, conditional permits unequal marginals, and the inserted zero implements empty optimization.",
+        "correspondence": {
+          "conclusion": "The same divergence and the same channel witness a strict inequality from the complete coefficient to the larger conditional coefficient.",
+          "correspondence": "The concrete state subtype, block amplification, partial trace, ratio sets and real suprema implement the source definitions and their quantifiers.",
+          "definitions": "Section 2.1 equations (2.1)–(2.3) give the divergence laws. Definition 2 equations (2.13)–(2.14) give the two optimizations and Remark 2 specifies admissibility.",
+          "hypotheses": "A real-valued divergence family on all finite quantum systems obeys nonnegativity, faithfulness and heterogeneous CPTP DPI. The channel is CPTP and the compared states are positive semidefinite of trace one.",
+          "reviewer": "site-review-eNSDOCkTgrhRpY0BuNNyAcXQFxozEcDiJsTgOmj-0f0",
+          "scope": "The target registers the general faithful-divergence existence question. The relative entropy specialization and the first-bullet hockey-stick question have separate coordinates.",
+          "source_statement": "Section 9 second bullet, page 72 asks for a concrete faithful-divergence example with a strict complete-to-conditional gap, reiterating the open question after Proposition 10 on page 42."
+        },
+        "dependencies": "Mathlib CStarMatrix, matrix order and completely positive maps supply the state and channel representations. Topic CI handles formal elaboration and admission.",
+        "domains": "All finite complex matrix density-state pairs, including mixed and singular states, all finite references, and arbitrary finite input and output dimensions are represented.",
+        "evidence": {
+          "audit_sha256": "351dc93b950de363108b706f44d264799ea1801298f299ccdb8401440c6f0f74",
+          "owner_pull_request": 2,
+          "proposal_sha256": "ba7130dae937c4fcfb589aec72012ccf409fc9ba1e7a3010e3e55ac3270dcd6e"
+        },
+        "nonvacuity": "Data processing for amplified channels and partial trace makes admissible ratios lie in the interval from zero to one. Strict separation requires an actual positive conditional coefficient.",
+        "preparer": "site-publication-3de7fdc6dd4e013b00d6134fd8d832b611662276",
+        "reviewer": "site-review-eNSDOCkTgrhRpY0BuNNyAcXQFxozEcDiJsTgOmj-0f0",
+        "source_sha256": "026fd81703213396abc886727f3dec98ee42fd021498e046df02e6bd135f7aad",
+        "target_digest": "fc80bccffbf9fe14e58176d48deb32121e2e04e949629189aa276102345e5355"
+      },
       "source": {
         "authors": [
           "Christoph Hirche",
@@ -37,7 +61,7 @@
         "revision": "3de7fdc6dd4e013b00d6134fd8d832b611662276",
         "sha256": "026fd81703213396abc886727f3dec98ee42fd021498e046df02e6bd135f7aad"
       },
-      "state": "preparing",
+      "state": "ready",
       "target_digest": "fc80bccffbf9fe14e58176d48deb32121e2e04e949629189aa276102345e5355"
     }
   }
