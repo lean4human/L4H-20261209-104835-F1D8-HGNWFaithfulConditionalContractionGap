@@ -34,11 +34,11 @@
         "locator": "§9, second bullet, p. 72, beginning “Can we find a concrete example”; restated at the end of §5.1, p. 42.",
         "path": "README.md",
         "prior_credit": "Hirche, George, Nuradha, and Wilde prove a separation for the hockey-stick divergence in Proposition 10 and ask about faithful divergences. TrureTuring gives a complete formal construction using squared trace distance and a binary measure-and-prepare channel, with bounds uniform over all finite quantum references for the complete coefficient.",
-        "revision": "da67402bc588bd391eda7480c811841031331563",
-        "sha256": "ae56b345af6d5b736a1eaf7be96b181eddca4612fa59ef3a89cca351293b8d42"
+        "revision": "3de7fdc6dd4e013b00d6134fd8d832b611662276",
+        "sha256": "026fd81703213396abc886727f3dec98ee42fd021498e046df02e6bd135f7aad"
       },
       "state": "preparing",
-      "target_digest": "cd3d38ea7bfee8a71a64690c40053909befde4927d8fb90b59b0b2ca7dad1e64"
+      "target_digest": "fc80bccffbf9fe14e58176d48deb32121e2e04e949629189aa276102345e5355"
     }
   }
 }
