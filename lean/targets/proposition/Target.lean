@@ -60,7 +60,8 @@ noncomputable def HGNWGap.jointOutput {R A B : Type}
         change (∑ p : R × B, (blocks R B (X.map Φ)) p p) =
           ∑ i : R, ∑ b : B, Φ (X i i) b b
         rw [Fintype.sum_prod_type] <;> rfl
-      _ = ∑ i : R, Matrix.trace (X i i) := by simp only [hΦ]
+      _ = ∑ i : R, Matrix.trace (X i i) := by
+        exact Finset.sum_congr rfl (fun i _ => hΦ (X i i))
       _ = Matrix.trace ρ.val := by
         change (∑ i : R, ∑ a : A, ρ.val (i, a) (i, a)) =
           ∑ p : R × A, ρ.val p p
@@ -84,8 +85,9 @@ noncomputable def HGNWGap.marginal {R A : Type}
     rw [hM]
     exact Matrix.posSemidef_sum _ (fun a _ => hX.submatrix (fun i => (i, a)))
   · change (∑ i : R, ∑ a : A, ρ.val (i, a) (i, a)) = 1
-    rw [← Fintype.sum_prod_type]
-    exact ρ.property.2
+    have htrace : (∑ p : R × A, ρ.val p p) = 1 := ρ.property.2
+    rw [Fintype.sum_prod_type] at htrace
+    exact htrace
 
 def HGNWGap.completeRatios {A B : Type}
     [Fintype A] [DecidableEq A] [Fintype B] [DecidableEq B]
