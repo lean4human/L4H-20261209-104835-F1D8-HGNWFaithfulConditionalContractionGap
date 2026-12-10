@@ -1,0 +1,109 @@
+{
+  "clauses": [
+    {
+      "boundary_cases": "Finite input and output dimensions can differ. All finite reference dimensions enter both optimizations.",
+      "clause": "existence",
+      "conclusion": "The complete coefficient must be strictly smaller than the conditional coefficient, as the second bullet on page 72 asks.",
+      "definitions": "The complete and conditional coefficients are the real suprema of their respective ratio sets with zero adjoined.",
+      "dependencies": "The proposition uses the two ratio set definitions and the real supremum operation on their nonnegative bounded values.",
+      "hypotheses": "The existential requires FaithfulDPI for the same divergence used in both coefficients and trace preservation for the channel.",
+      "nonvacuity": "The coefficients belong to the interval from zero to one and the strict inequality requires a genuine separation.",
+      "quantifiers": "There exist a single divergence family, finite input and output system types, and a single completely positive trace-preserving map between them.",
+      "scope_and_credit": "The general faithful-divergence question is posed by Hirche, George, Nuradha and Wilde at section 9, second bullet, and again after Proposition 10.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Mixed and singular states satisfy the subtype conditions. A zero-dimensional carrier cannot have a trace-one matrix.",
+      "clause": "density-and-divergence",
+      "conclusion": "The same divergence family can be evaluated on the input, output and marginal state spaces of different finite dimensions.",
+      "definitions": "State A is a complex CStarMatrix subtype with nonnegative order and trace one. Divergence is a real-valued polymorphic function on such pairs.",
+      "dependencies": "Mathlib complex matrix order and trace provide the concrete density-state representation.",
+      "hypotheses": "The codomain is real and the state carrier includes all normalized positive semidefinite matrices.",
+      "nonvacuity": "Ordinary nonempty finite quantum systems have normalized density operators, including distinct ones in dimensions at least two.",
+      "quantifiers": "The divergence quantifies every finite index type with decidable equality and every pair of density matrices on that system.",
+      "scope_and_credit": "Section 2.1 on page 7 defines divergence as a function of two states to a real number. Definition 2 uses general density states.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Rank-deficient, pure and mixed states are included. Empty carriers supply no normalized states.",
+      "clause": "density-normalization",
+      "conclusion": "The states used in both ratio sets are normalized quantum density operators.",
+      "definitions": "The matrix order on complex CStarMatrix describes positive semidefiniteness and the trace equality imposes normalization.",
+      "dependencies": "The CStarMatrix matrix order and Matrix.trace are imported directly from Mathlib.",
+      "hypotheses": "There is no positive-definiteness or full-support restriction in the state subtype.",
+      "nonvacuity": "For every nonempty finite system, a normalized rank-one projector is a member of this state subtype.",
+      "quantifiers": "Every density operator in all input, output and marginal state spaces belongs to the same subtype construction at its own system type.",
+      "scope_and_credit": "The density-state domain is exactly the one used in Definition 2, equations (2.13) and (2.14).",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Equal states give zero. Singular states and channels between different finite dimensions are included.",
+      "clause": "faithfulness-and-dpi",
+      "conclusion": "Equations (2.1)–(2.3) hold with the stated directions: output divergence ≤ input divergence, nonnegativity, and a biconditional for zero.",
+      "definitions": "FaithfulDPI conjoins nonnegative divergence, divergence zero exactly for equal states, and output divergence bounded above by input divergence.",
+      "dependencies": "The laws use the real-valued divergence, output, State and TracePreserving definitions.",
+      "hypotheses": "Each map is completely positive by its type and trace preserving by hΦ, and output packages the corresponding valid density state.",
+      "nonvacuity": "For distinct states faithfulness and nonnegativity force a positive divergence value on any nontrivial system.",
+      "quantifiers": "Nonnegativity and faithfulness quantify every finite system and pair. DPI independently quantifies arbitrary finite input and output systems, maps and pairs.",
+      "scope_and_credit": "Section 2.1 lists these properties before optional additivity and direct-sum properties. The question requires a faithful divergence obeying DPI.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Off-diagonal reference blocks are included and singular states are allowed. No classical-state restriction is imposed.",
+      "clause": "channel-amplification-and-partial-trace",
+      "conclusion": "jointOutput implements identity on R tensor N and marginal implements tracing out A or B, as used for rho prime, sigma prime and the reference states.",
+      "definitions": "The star algebra equivalence groups product-indexed matrices into reference-indexed blocks. The partial trace sums entries X((i,a),(j,a)) over a.",
+      "dependencies": "Mathlib CStarMatrix, Matrix.compAlgEquiv and complete positivity of block maps implement amplification. Finite sums and trace preservation implement marginal and normalization.",
+      "hypotheses": "Complete positivity ensures positive amplified output. Preservation of trace on each matrix block preserves every reference marginal entry.",
+      "nonvacuity": "A one-dimensional reference recovers the ordinary channel and higher finite references admit arbitrary joint states.",
+      "quantifiers": "All finite reference, input and output types are quantified. Channel amplification acts on both reference indices and each input matrix block.",
+      "scope_and_credit": "The operations match Definition 2, page 8. The two local repair changes only concern proofs that the output and marginal have trace one.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Identical states have zero divergence and are excluded. Distinct pairs with common marginal are eligible even when singular.",
+      "clause": "complete-coefficient",
+      "conclusion": "The first supremum in the target is exactly the complete ratio supremum of equation (2.13) with the empty-set convention.",
+      "definitions": "The set contains the amplified output divergence divided by the input divergence, with the equality marginal ρ = marginal σ.",
+      "dependencies": "The ratio uses the actual density-state pair, channel amplification, reference partial trace and real divergence.",
+      "hypotheses": "The input divergence is strictly positive, finite by its real codomain, and the reference marginals must coincide.",
+      "nonvacuity": "For nontrivial input a trivial reference allows distinct ordinary states. Every eligible ratio lies between zero and one by DPI.",
+      "quantifiers": "All finite reference index types and ordered joint density-state pairs are optimized subject to equal reference marginals.",
+      "scope_and_credit": "Equation (2.13) in Definition 2 defines this coefficient and quantifies arbitrary finite quantum references.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Equal marginals force m to be zero by faithfulness. Distinct-state pairs may have vanishing conditional denominator and are then excluded.",
+      "clause": "conditional-coefficient",
+      "conclusion": "The second supremum in the target uses the conditional ratio set of equation (2.14), which allows unequal marginals.",
+      "definitions": "The local m is the divergence of the two reference marginals. The numerator and denominator subtract precisely that same value.",
+      "dependencies": "The same D, jointOutput and marginal definitions are used in both ratio sets, and positivity is tested on the conditional denominator.",
+      "hypotheses": "The explicit positive guard is 0 < D ρ σ - m. Trace preservation of the amplified channel leaves both individual reference marginals unchanged.",
+      "nonvacuity": "By DPI for channel amplification and partial trace every feasible quotient is between zero and one. Every admissible complete ratio is also conditional.",
+      "quantifiers": "All finite quantum reference types and ordered joint density-state pairs with strictly positive conditional denominator are optimized.",
+      "scope_and_credit": "Definition 2 equation (2.14) and Remark 2 prescribe the unrestricted reference optimization and its positive finite denominator condition.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Identical pairs and any pair with zero conditional divergence are excluded by their respective guards. Trivial dimensions can give empty sets.",
+      "clause": "admissibility-and-empty-suprema",
+      "conclusion": "The inserted zero leaves a nonempty ratio supremum unchanged and gives value zero for an empty optimization.",
+      "definitions": "The two guards are 0 < D ρ σ and 0 < D ρ σ - m. The final proposition takes sSup of each ratio set with zero inserted.",
+      "dependencies": "The real codomain, marginal and amplification operations and the positivity guards justify the real supremum interpretation.",
+      "hypotheses": "Real-valuedness ensures finite denominators and DPI under channel amplification and partial trace bounds each ratio between zero and one.",
+      "nonvacuity": "Both augmented sets are nonempty and bounded. A strict gap therefore forces a positive conditional coefficient.",
+      "quantifiers": "The ratio sets each quantify arbitrary finite reference types without any fixed bound on dimension.",
+      "scope_and_credit": "Remark 2 on page 9 mandates positive finite denominators and zero for an empty optimization. Equation (2.17) establishes coefficient bounds.",
+      "verdict": "matches"
+    }
+  ],
+  "disposition": "supported",
+  "omitted_source_clauses": [],
+  "proposal_digest": "ba7130dae937c4fcfb589aec72012ccf409fc9ba1e7a3010e3e55ac3270dcd6e",
+  "repository": "lean4human/L4H-20261209-104835-F1D8-HGNWFaithfulConditionalContractionGap",
+  "reviewer_operation": "site-review-eNSDOCkTgrhRpY0BuNNyAcXQFxozEcDiJsTgOmj-0f0",
+  "schema": "mathesis.paper-target-audit.v1",
+  "source_completeness_argument": "The fixed v1 paper, pages 7–9, 41–42 and 72, establishes the mathematical scope and attribution. The frozen README, decoded English and Chinese fields and frozen target preserve the full existential faithful-divergence question: real values, normalized density operators, heterogeneous CPTP DPI, nonnegativity, faithfulness, arbitrary finite quantum references, common marginals for the complete coefficient, the same marginal subtraction in both parts of the conditional ratio, strictly positive finite denominators and zero for empty optimization. Equation (2.17) supports the inserted-zero convention. Proposition 10 concerns a nonfaithful divergence and the relative entropy specialization is an independent subquestion. Each listed source clause and Lean fragment is a verbatim substring of the frozen files.",
+  "source_digest": "026fd81703213396abc886727f3dec98ee42fd021498e046df02e6bd135f7aad",
+  "target_id": "proposition"
+}
